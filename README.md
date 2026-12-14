@@ -1,56 +1,76 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="docs/assets/icon.png" width="96" height="96" alt="Pocket Trip icon" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<h1 align="center">Pocket Trip</h1>
 
-## Get started
+<p align="center">
+  A calm, beautiful travel planner for iOS and Android.<br />
+  Plan every trip day by day — everything stays on your phone.
+</p>
 
-1. Install dependencies
+<p align="center">
+  <a href="https://aniruddha-bane.github.io/pocket-trip/">Website</a> ·
+  <a href="https://github.com/Aniruddha-Bane/pocket-trip/releases/latest">Download APK</a>
+</p>
 
-   ```bash
-   npm install
-   ```
+<p align="center">
+  <img src="docs/assets/screen-home.webp" width="200" alt="Home" />
+  <img src="docs/assets/screen-trip.webp" width="200" alt="Trip plan" />
+  <img src="docs/assets/screen-explore.webp" width="200" alt="Explore" />
+</p>
 
-2. Start the app
+## Features
 
-   ```bash
-   npx expo start
-   ```
+- **Trips** — create a trip with a destination, dates and a cover photo; edit or delete it later.
+- **Day-by-day plans** — add activities to a day (or "anytime"), with optional time and notes, and tick them off.
+- **Agenda** — every activity across your upcoming trips, grouped by day, filterable by to do / done.
+- **Explore** — hand-picked destination ideas that create a trip with starter activities.
+- **Liquid glass tab bar** — native Liquid Glass on iOS 26+, live frosted blur on Android and older iOS.
+- **Onboarding, splash screen and app icon**, light & dark themes, haptics on iOS.
+- **Offline & private** — no account, no backend. Data is saved locally on the device.
 
-In the output, you'll find options to open the app in a
+## Tech stack
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Expo SDK 58 · React Native · TypeScript · Expo Router · Reanimated · expo-glass-effect · expo-blur · expo-sqlite (localStorage)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it locally
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with **Expo Go** (Android) or the Camera app (iOS). Your phone and computer must be on the same Wi-Fi network — or run `npx expo start --tunnel`.
 
-### Other setup steps
+## Build an Android APK
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile preview
+```
 
-## Learn more
+When the build finishes, EAS prints a download link / QR code for the `.apk`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Project layout
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+src/
+  app/         routes (Expo Router)
+  screens/     screen bodies
+  components/  shared UI (glass tab bar, buttons, fields…)
+  store/       state + local persistence
+  theme/       colors, spacing, type, motion tokens
+  data/        sample trips, ideas, cover photos
+  utils/       date + haptics helpers
+docs/          landing page (GitHub Pages)
+```
 
-## Join the community
+## Checks
 
-Join our community of developers creating universal apps.
+```bash
+npx tsc --noEmit
+npx expo lint
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Photos from [Unsplash](https://unsplash.com).
