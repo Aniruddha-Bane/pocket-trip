@@ -1,7 +1,7 @@
 // Provides a synchronous `localStorage` on every platform (see install-local-storage.*).
 import "./install-local-storage";
 
-import type { Trip } from "@/types/trip";
+import type { AppearancePreference, Trip } from "@/types/trip";
 
 /**
  * Everything Pocket Trip saves on the device, under a single key.
@@ -9,7 +9,7 @@ import type { Trip } from "@/types/trip";
  * Bump STORAGE_VERSION whenever the saved shape changes, and teach
  * `migrate` how to upgrade the older shape, so nobody loses their trips.
  */
-export type SavedState = { trips: Trip[]; onboarded: boolean };
+export type SavedState = { trips: Trip[]; onboarded: boolean; appearance: AppearancePreference };
 
 const STORAGE_KEY = "pocket-trip";
 const STORAGE_VERSION = 1;
@@ -47,7 +47,8 @@ function migrate(envelope: Envelope): SavedState | null {
   if (!envelope || typeof envelope !== "object") return null;
   switch (envelope.version) {
     case 1:
-      return isSavedState(envelope.state) ? envelope.state : null;
+      // v1 data saved before the appearance setting existed gets the default.
+      return isSavedState(envelope.state) ? { ...envelope.state, appearance: envelope.state.appearance ?? "system" } : null;
     default:
       // Saved by a newer app version we don't understand.
       return null;

@@ -13,15 +13,25 @@ import { gutter, motion, radius, spacing, useColors } from "@/theme";
 import { dayOfMonth, formatLongDay, tripDays, weekdayInitial } from "@/utils/date";
 import { haptics } from "@/utils/haptics";
 
-export function NewActivity({ tripId, initialDate }: { tripId: string; initialDate?: string }) {
+/** Add an activity to a trip, or edit one when activityId is given. */
+export function ActivityEditor({
+  tripId,
+  initialDate,
+  activityId,
+}: {
+  tripId: string;
+  initialDate?: string;
+  activityId?: string;
+}) {
   const c = useColors();
   const trip = useTrip(tripId);
-  const { addActivity } = useTrips();
+  const { addActivity, updateActivity } = useTrips();
+  const existing = trip?.activities.find((a) => a.id === activityId);
 
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState<string | undefined>(initialDate);
-  const [time, setTime] = useState<string | undefined>(undefined);
-  const [notes, setNotes] = useState("");
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [date, setDate] = useState<string | undefined>(existing ? existing.date : initialDate);
+  const [time, setTime] = useState<string | undefined>(existing?.time);
+  const [notes, setNotes] = useState(existing?.notes ?? "");
   const [showErrors, setShowErrors] = useState(false);
 
   if (!trip) return null;
@@ -34,7 +44,9 @@ export function NewActivity({ tripId, initialDate }: { tripId: string; initialDa
       haptics.error();
       return;
     }
-    addActivity(trip.id, { title: title.trim(), date, time, notes: notes.trim() || undefined });
+    const fields = { title: title.trim(), date, time, notes: notes.trim() || undefined };
+    if (existing) updateActivity(trip.id, existing.id, fields);
+    else addActivity(trip.id, fields);
     haptics.success();
     router.back();
   };
@@ -43,11 +55,12 @@ export function NewActivity({ tripId, initialDate }: { tripId: string; initialDa
     <>
       <Stack.Screen
         options={{
+          title: existing ? "Edit activity" : "New activity",
           headerLeft:
             process.env.EXPO_OS === "ios"
               ? () => <HeaderButton title="Cancel" color={c.ink} onPress={() => router.back()} />
               : undefined,
-          headerRight: () => <HeaderButton title="Add" color={c.ink} strong onPress={save} />,
+          headerRight: () => <HeaderButton title={existing ? "Save" : "Add"} color={c.ink} strong onPress={save} />,
         }}
       />
       <ScrollView
@@ -62,7 +75,7 @@ export function NewActivity({ tripId, initialDate }: { tripId: string; initialDa
           value={title}
           onChangeText={setTitle}
           error={titleError}
-          autoFocus
+          autoFocus={!existing}
           returnKeyType="done"
           maxLength={80}
         />

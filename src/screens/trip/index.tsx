@@ -57,10 +57,22 @@ function TripDetailContent({ trip }: { trip: Trip }) {
       },
     ]);
 
-  const confirmDeleteActivity = (activity: Activity) =>
-    Alert.alert("Delete activity?", activity.title, [
+  const tripMenu = () =>
+    Alert.alert(trip.destination, undefined, [
+      { text: "Edit trip", onPress: () => router.push({ pathname: "/trip/editor", params: { id: trip.id } }) },
+      { text: "Delete trip", style: "destructive", onPress: confirmDeleteTrip },
       { text: "Cancel", style: "cancel" },
+    ]);
+
+  const activityMenu = (activity: Activity) =>
+    Alert.alert(activity.title, undefined, [
+      {
+        text: "Edit",
+        onPress: () =>
+          router.push({ pathname: "/trip/[id]/activity", params: { id: trip.id, activityId: activity.id } }),
+      },
       { text: "Delete", style: "destructive", onPress: () => deleteActivity(trip.id, activity.id) },
+      { text: "Cancel", style: "cancel" },
     ]);
 
   return (
@@ -69,7 +81,7 @@ function TripDetailContent({ trip }: { trip: Trip }) {
         options={{
           headerRight: () => (
             <Pressable
-              onPress={confirmDeleteTrip}
+              onPress={tripMenu}
               accessibilityRole="button"
               accessibilityLabel="Trip options"
               hitSlop={12}
@@ -162,7 +174,7 @@ function TripDetailContent({ trip }: { trip: Trip }) {
                         haptics.tap();
                         toggleActivity(trip.id, activity.id);
                       }}
-                      onLongPress={() => confirmDeleteActivity(activity)}
+                      onLongPress={() => activityMenu(activity)}
                     />
                   ))}
                 </View>
@@ -176,7 +188,7 @@ function TripDetailContent({ trip }: { trip: Trip }) {
             variant="accent"
             onPress={() =>
               router.push({
-                pathname: "/trip/[id]/add-activity",
+                pathname: "/trip/[id]/activity",
                 params: day === "all" ? { id: trip.id } : { id: trip.id, date: day },
               })
             }

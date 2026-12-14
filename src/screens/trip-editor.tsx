@@ -7,24 +7,36 @@ import { Pressable, ScrollView, View } from "react-native";
 import { AppText } from "@/components/app-text";
 import { DateField } from "@/components/date-field";
 import { HeaderButton } from "@/components/header-button";
+import { Icon } from "@/components/icon";
 import { TextField } from "@/components/text-field";
 import { coverChoices } from "@/data/covers";
-import { useTrips } from "@/store/trips";
+import { findIdea } from "@/data/ideas";
+import { useTrip, useTrips } from "@/store/trips";
 import { gutter, motion, photo, radius, spacing, useColors } from "@/theme";
 import { addDays, daysBetween, formatRange, today, tripLength } from "@/utils/date";
 import { haptics } from "@/utils/haptics";
 import Animated from "react-native-reanimated";
 
-export function NewTrip() {
+/**
+ * One form for three jobs: create a trip, edit one (tripId), or start one
+ * from an Explore idea (ideaId), which also brings starter activities.
+ */
+export function TripEditor({ tripId, ideaId }: { tripId?: string; ideaId?: string }) {
   const c = useColors();
-  const { addTrip } = useTrips();
+  const { addTrip, updateTrip } = useTrips();
+  const existing = useTrip(tripId);
+  const idea = existing ? undefined : findIdea(ideaId);
+  const editing = !!existing;
 
-  const [destination, setDestination] = useState("");
-  const [country, setCountry] = useState("");
-  const [startDate, setStartDate] = useState(() => addDays(today(), 14));
-  const [endDate, setEndDate] = useState(() => addDays(today(), 18));
-  const [cover, setCover] = useState(coverChoices[0]);
+  const [destination, setDestination] = useState(existing?.destination ?? idea?.destination ?? "");
+  const [country, setCountry] = useState(existing?.country ?? idea?.country ?? "");
+  const [startDate, setStartDate] = useState(() => existing?.startDate ?? addDays(today(), 14));
+  const [endDate, setEndDate] = useState(() => existing?.endDate ?? addDays(today(), 14 + (idea ? idea.days - 1 : 4)));
+  const [cover, setCover] = useState(existing?.coverImage ?? idea?.cover ?? coverChoices[0]);
   const [showErrors, setShowErrors] = useState(false);
+
+  // Keep the trip's current cover selectable even if it isn't a stock choice.
+  const choices = coverChoices.includes(cover) ? coverChoices : [cover, ...coverChoices];
 
   const destinationError = showErrors && !destination.trim() ? "Add where you're going." : undefined;
   const length = tripLength(startDate, endDate);
@@ -42,21 +54,30 @@ export function NewTrip() {
       haptics.error();
       return;
     }
-    addTrip({
+    const fields = {
       destination: destination.trim(),
       country: country.trim() || "Somewhere new",
       startDate,
       endDate,
       coverImage: cover,
-    });
+    };
     haptics.success();
-    router.back();
+    if (existing) {
+      updateTrip(existing.id, fields);
+      router.back();
+      return;
+    }
+    const id = addTrip(fields, idea?.highlights);
+    // Close the sheet and open the new trip so planning can start right away.
+    router.dismiss();
+    router.push(`/trip/${id}`);
   };
 
   return (
     <>
       <Stack.Screen
         options={{
+          title: editing ? "Edit trip" : "New trip",
           headerLeft:
             process.env.EXPO_OS === "ios"
               ? () => <HeaderButton title="Cancel" color={c.ink} onPress={() => router.back()} />
@@ -116,7 +137,7 @@ export function NewTrip() {
           <AppText variant="label" color={c.inkMuted}>
             Dates
           </AppText>
-          <DateField label="Start" icon="takeoff" mode="date" value={startDate} onChange={changeStart} minimumDate={today()} />
+          <DateField label="Start" icon="takeoff" mode="date" value={startDate} onChange={changeStart} minimumDate={editing ? undefined : today()} />
           <DateField label="End" icon="calendar" mode="date" value={endDate} onChange={setEndDate} minimumDate={startDate} />
         </View>
 
@@ -130,7 +151,7 @@ export function NewTrip() {
             style={{ marginHorizontal: -gutter }}
             contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: gutter }}
           >
-            {coverChoices.map((uri, i) => {
+            {choices.map((uri, i) => {
               const selected = uri === cover;
               return (
                 <Pressable
@@ -166,6 +187,29 @@ export function NewTrip() {
             })}
           </ScrollView>
         </View>
+
+        {idea ? (
+          <View
+            style={{
+              flexDirection: "row",
+              gap: spacing.md,
+              padding: spacing.lg,
+              borderRadius: radius.md,
+              borderCurve: "continuous",
+              backgroundColor: c.surfaceSunken,
+            }}
+          >
+            <Icon name="sparkles" size={18} color={c.ink} />
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <AppText variant="bodyStrong" color={c.ink}>
+                {idea.highlights.length} starter ideas included
+              </AppText>
+              <AppText variant="subhead" color={c.inkMuted}>
+                {idea.highlights.join(" · ")}
+              </AppText>
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
     </>
   );

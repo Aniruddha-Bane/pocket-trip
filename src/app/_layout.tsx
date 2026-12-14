@@ -25,6 +25,14 @@ function RootStack() {
     colors: { ...base.colors, background: c.canvas, card: c.canvas, text: c.onCanvas, primary: c.onCanvas },
   };
 
+  const sheet = {
+    presentation: "modal" as const,
+    headerStyle: { backgroundColor: c.surface },
+    headerTintColor: c.ink,
+    headerTitleStyle: { color: c.ink },
+    contentStyle: { backgroundColor: c.surface },
+  };
+
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style="light" />
@@ -38,21 +46,13 @@ function RootStack() {
           contentStyle: { backgroundColor: c.canvas },
         }}
       >
-        {/* The welcome screen is shown until the traveller taps "Let's start". */}
+        {/* Onboarding shows until the traveller finishes it (or replays it from "You"). */}
         <Stack.Protected guard={!onboarded}>
-          <Stack.Screen name="welcome" options={{ headerShown: false, animation: "fade" }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, animation: "fade" }} />
         </Stack.Protected>
 
         <Stack.Protected guard={onboarded}>
-          <Stack.Screen
-            name="index"
-            options={{
-              title: "Pocket Trip",
-              headerLargeTitleEnabled: true,
-              headerLargeStyle: { backgroundColor: c.canvas },
-              headerLargeTitleStyle: { color: c.onCanvas },
-            }}
-          />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen
             name="trip/[id]/index"
             options={{
@@ -62,28 +62,8 @@ function RootStack() {
               headerStyle: { backgroundColor: "transparent" },
             }}
           />
-          <Stack.Screen
-            name="trip/new"
-            options={{
-              title: "New trip",
-              presentation: "modal",
-              headerStyle: { backgroundColor: c.surface },
-              headerTintColor: c.ink,
-              headerTitleStyle: { color: c.ink },
-              contentStyle: { backgroundColor: c.surface },
-            }}
-          />
-          <Stack.Screen
-            name="trip/[id]/add-activity"
-            options={{
-              title: "New activity",
-              presentation: "modal",
-              headerStyle: { backgroundColor: c.surface },
-              headerTintColor: c.ink,
-              headerTitleStyle: { color: c.ink },
-              contentStyle: { backgroundColor: c.surface },
-            }}
-          />
+          <Stack.Screen name="trip/editor" options={{ title: "New trip", ...sheet }} />
+          <Stack.Screen name="trip/[id]/activity" options={{ title: "New activity", ...sheet }} />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

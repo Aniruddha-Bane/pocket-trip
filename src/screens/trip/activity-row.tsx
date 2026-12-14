@@ -14,11 +14,14 @@ import { formatTime } from "@/utils/date";
 export function ActivityRow({
   activity,
   first,
+  meta,
   onToggle,
   onLongPress,
 }: {
   activity: Activity;
   first: boolean;
+  /** Extra context under the title, e.g. the trip name in Agenda. */
+  meta?: string;
   onToggle: () => void;
   onLongPress: () => void;
 }) {
@@ -32,7 +35,7 @@ export function ActivityRow({
       accessibilityRole="checkbox"
       aria-checked={done}
       accessibilityLabel={[activity.title, activity.time && formatTime(activity.time)].filter(Boolean).join(", ")}
-      accessibilityHint="Double tap to toggle. Long press to delete."
+      accessibilityHint="Double tap to toggle. Long press for more options."
       style={({ pressed }) => ({
         flexDirection: "row",
         gap: spacing.md,
@@ -92,6 +95,14 @@ export function ActivityRow({
         >
           {activity.title}
         </AppText>
+        {meta ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+            <Icon name="pin" size={12} color={c.inkMuted} />
+            <AppText variant="caption" color={c.inkMuted}>
+              {meta}
+            </AppText>
+          </View>
+        ) : null}
         {activity.notes ? (
           <AppText variant="subhead" color={c.inkMuted} numberOfLines={2}>
             {activity.notes}

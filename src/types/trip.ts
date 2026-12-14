@@ -22,3 +22,5 @@ export type Trip = {
 
 export type NewTrip = Omit<Trip, "id" | "activities">;
 export type NewActivity = Omit<Activity, "id" | "completed">;
+
+export type AppearancePreference = "system" | "light" | "dark";

@@ -21,6 +21,16 @@ const icons = {
   close: { ios: "xmark", android: "close" },
   chevronRight: { ios: "chevron.right", android: "chevron_right" },
   notes: { ios: "note.text", android: "notes" },
+  agenda: { ios: "list.bullet.rectangle", android: "event_note" },
+  person: { ios: "person.crop.circle", android: "account_circle" },
+  edit: { ios: "pencil", android: "edit" },
+  replay: { ios: "arrow.counterclockwise", android: "restart_alt" },
+  globe: { ios: "globe.europe.africa", android: "public" },
+  checkCircle: { ios: "checkmark.circle", android: "task_alt" },
+  sparkles: { ios: "sparkles", android: "auto_awesome" },
+  moon: { ios: "moon", android: "dark_mode" },
+  erase: { ios: "trash", android: "delete_forever" },
+  route: { ios: "point.topleft.down.to.point.bottomright.curvepath", android: "route" },
 } as const;
 
 export type IconName = keyof typeof icons;
