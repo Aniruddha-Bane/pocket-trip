@@ -50,7 +50,8 @@ export function Icon({
 }) {
   return (
     <SymbolView
-      name={icons[name]}
+      // Web uses the same Material Symbols as Android.
+      name={{ ...icons[name], web: icons[name].android }}
       size={size}
       tintColor={color}
       weight={weight}

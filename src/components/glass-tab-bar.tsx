@@ -51,6 +51,8 @@ export function GlassTabBar({
   const insets = useSafeAreaInsets();
   const dark = scheme === "dark";
   const android = process.env.EXPO_OS === "android";
+  // Light glass picks up whatever is behind it, so idle icons use dark ink there.
+  const inactive = dark ? c.onCanvas : "#2E2520";
 
   return (
     <View
@@ -100,7 +102,7 @@ export function GlassTabBar({
                     gap: spacing.sm,
                   }}
                 >
-                  <Icon name={tab.icon} size={20} color={focused ? "#1F1915" : c.onCanvas} weight="medium" />
+                  <Icon name={tab.icon} size={20} color={focused ? "#1F1915" : inactive} weight="medium" />
                   {focused ? (
                     <AppText variant="label" color="#1F1915">
                       {tab.label}
